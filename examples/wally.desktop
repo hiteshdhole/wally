@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Wally
+Comment=Pick a wallpaper
+Exec=sh -c "$HOME/.local/bin/wally pick"
+Icon=preferences-desktop-wallpaper
+Terminal=false
+Categories=Settings;GTK;
+StartupWMClass=dev.wally.Picker
