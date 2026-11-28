@@ -179,6 +179,7 @@ def build_parser():
     sub.add_parser("random", help="pick a random wallpaper")
     sub.add_parser("restore", help="re-apply the last wallpaper (use at startup)")
     sub.add_parser("current", help="print the current wallpaper path")
+    sub.add_parser("pick", help="open the graphical wallpaper picker")
     d = sub.add_parser("daemon", help="rotate wallpapers on a timer")
     d.add_argument("seconds", nargs="?", type=int,
                    help="seconds between changes (default: config 'interval')")
@@ -203,6 +204,17 @@ def main(argv=None):
         pick_random(cfg)
     elif args.cmd == "restore":
         restore(cfg)
+    elif args.cmd == "pick":
+        try:
+            from wally.picker import run
+        except (ImportError, ValueError) as e:
+            sys.exit(
+                "wally: the picker needs GTK4 and PyGObject.\n"
+                "  sudo pacman -S gtk4 python-gobject\n"
+                "  pipx install --system-site-packages -e . --force\n"
+                f"  details: {e}"
+            )
+        return run(cfg)
     elif args.cmd == "current":
         print(load_state().get("current", ""))
     elif args.cmd == "daemon":
