@@ -1,6 +1,7 @@
 """GTK4 wallpaper picker for wally: thumbnail grid, search, random button."""
 import hashlib
 import os
+import signal
 import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -20,7 +21,7 @@ CARD_W, CARD_H = 280, 158        # size shown on screen
 CSS = """
 flowboxchild { border-radius: 12px; padding: 6px; }
 flowboxchild.current { background: alpha(currentColor, 0.15); }
-.thumb { border-radius: 8px; overflow: hidden; }
+.thumb { border-radius: 8px; }
 """
 
 
@@ -120,6 +121,7 @@ class Picker(Gtk.ApplicationWindow):
         if hasattr(pic, "set_content_fit"):
             pic.set_content_fit(Gtk.ContentFit.COVER)
         pic.add_css_class("thumb")
+        pic.set_overflow(Gtk.Overflow.HIDDEN)
         label = Gtk.Label(label=Path(path).stem)
         label.set_ellipsize(3)  # Pango.EllipsizeMode.END
         label.set_max_width_chars(28)
@@ -214,4 +216,5 @@ def run(cfg):
         win.present()
 
     app.connect("activate", on_activate)
+    GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGINT, app.quit)
     return app.run([sys.argv[0]])
