@@ -1,8 +1,0 @@
-{
-  "dir": "~/Pictures/wallpapers",
-  "interval": 600,
-  "order": "random",
-  "transition": "grow",
-  "transition_fps": 60,
-  "transition_duration": 1.5
-}

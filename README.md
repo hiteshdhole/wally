@@ -1,81 +1,77 @@
 # wally
 
-A wallpaper changer for MangoWM and other wlroots Wayland compositors
-(Sway, Hyprland, River, ...). Pick wallpapers from a thumbnail grid, cycle
-them from the terminal, or rotate them on a timer. Animated transitions
-when `swww`/`awww` is installed.
+A wallpaper app for MangoWM and other wlroots Wayland compositors (Sway,
+Hyprland, River, ...). One program does everything:
+
+- **Engine**: draws wallpapers itself through the Wayland layer-shell
+  protocol. No `swww` or `swaybg` needed.
+- **Transitions**: fade, wipes, grow, shrink or random, on every monitor.
+- **Picker**: a window with a thumbnail grid, search, random/next/previous,
+  per-monitor selection and a settings page.
+- **Rotation**: change wallpapers automatically every N seconds.
+- **CLI**: control it from scripts and key bindings.
 
 It does not work on GNOME or KDE (they are not wlroots-based).
 
 ## Install
 
-    git clone https://github.com/hiteshdhole/wally
+You only need Rust and a C compiler.
+
+    git clone https://github.com/YOUR_GITHUB_USERNAME/wally
     cd wally
     ./install.sh
 
-The script supports Arch, Debian/Ubuntu and Fedora (and derivatives).
-Open a new terminal afterwards so `wally` is in your PATH.
+Arch: `sudo pacman -S rust`, Debian/Ubuntu: `sudo apt install cargo build-essential`,
+Fedora: `sudo dnf install cargo gcc`. An Arch `PKGBUILD` is in `packaging/arch/`.
 
-### Manual install
+The picker window needs the usual desktop libraries (Wayland, libxkbcommon,
+OpenGL/EGL), which any desktop install already has.
 
-You need `pipx`, GTK4 and PyGObject, plus a wallpaper backend
-(`swww`/`awww` for transitions, or `swaybg` for plain wallpapers).
+## Use
 
-    # Arch
-    sudo pacman -S python-pipx gtk4 python-gobject swww
-    # Debian / Ubuntu
-    sudo apt install pipx python3-gi gir1.2-gtk-4.0 swaybg
-    # Fedora
-    sudo dnf install pipx python3-gobject gtk4 swaybg
+    wally pick                open the picker and settings window
+    wally set <image>         set a wallpaper   (-o DP-1 for one monitor)
+    wally next | prev         cycle through your wallpaper folder
+    wally random              random wallpaper
+    wally current             show the current wallpaper
+    wally outputs             list monitors
+    wally reload              re-read the config file
+    wally daemon              run the engine (autostart this)
+    wally quit                stop the engine
 
-    pipx install --system-site-packages .
-
-`--system-site-packages` is required so the picker can use the system PyGObject.
-
-## Usage
-
-    wally pick            open the graphical picker
-    wally set <image>     set a specific wallpaper
-    wally next | prev     cycle through your wallpaper folder
-    wally random          random wallpaper
-    wally restore         re-apply the last wallpaper (use at startup)
-    wally current         print the current wallpaper
-    wally daemon [secs]   rotate every N seconds
-
-In the picker: click a wallpaper to apply it, start typing to search,
-Esc to close.
-
-## Configuration
-
-Optional file: `~/.config/wally/config.json`
-
-    {
-      "dir": "~/Pictures/wallpapers",
-      "interval": 600,
-      "order": "random",
-      "transition": "grow",
-      "transition_fps": 60,
-      "transition_duration": 1.5
-    }
-
-`order` is `random` or `sequential`. Transitions (`grow`, `wipe`, `wave`,
-`fade`, ...) only apply with the `swww`/`awww` backend.
+The engine starts automatically the first time you run any command, and it
+remembers your wallpapers between restarts.
 
 ## MangoWM setup
 
-In `~/.config/mango/autostart.sh`:
+`~/.config/mango/autostart.sh`:
 
-    wally restore
-    wally daemon 600 &
+    wally daemon &
 
 Key bindings in your Mango config (check the syntax against the Mango docs):
 
     bind=SUPER,w,spawn,wally pick
     bind=SUPER+SHIFT,w,spawn,wally random
 
-Trigger an immediate change while the daemon runs:
+## Configuration
 
-    pkill -USR1 -f "wally daemon"
+Everything is in the Settings panel of the picker. It is saved to
+`~/.config/wally/config.toml`:
+
+    dir = "~/Pictures/wallpapers"
+    interval = 0               # seconds, 0 = no automatic changes
+    order = "random"           # or "sequential"
+    transition = "grow"        # none fade left right top bottom grow outer random
+    transition_duration = 800  # milliseconds
+
+## Troubleshooting
+
+The engine writes a log to `~/.local/state/wally/daemon.log`.
+
+## Development
+
+    cargo run -- daemon
+    cargo test
 
 ## License
 

@@ -1,0 +1,25 @@
+# Maintainer: your name <you@example.com>
+pkgname=wally
+pkgver=0.2.0
+pkgrel=1
+pkgdesc='Wallpaper engine and picker for MangoWM and other wlroots Wayland compositors'
+arch=('x86_64' 'aarch64')
+url='https://github.com/YOUR_GITHUB_USERNAME/wally'
+license=('MIT')
+depends=('gcc-libs' 'libxkbcommon' 'wayland' 'libglvnd')
+makedepends=('cargo')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  cd "$pkgname-$pkgver"
+  cargo build --release
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm755 target/release/wally "$pkgdir/usr/bin/wally"
+  install -Dm644 data/wally.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/wally.svg"
+  sed 's|@BIN@|wally|' data/wally.desktop.in | install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/wally.desktop"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

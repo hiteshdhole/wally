@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Wally
+GenericName=Wallpaper Picker
+Comment=Pick and manage your wallpapers
+Exec=@BIN@ pick
+Icon=wally
+Terminal=false
+Categories=Settings;DesktopSettings;GTK;
+Keywords=wallpaper;background;wayland;
+StartupWMClass=dev.wally.Picker
