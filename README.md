@@ -17,7 +17,7 @@ It does not work on GNOME or KDE (they are not wlroots-based).
 
 You only need Rust and a C compiler.
 
-    git clone https://github.com/YOUR_GITHUB_USERNAME/wally
+    git clone https://github.com/hiteshdhole/wally
     cd wally
     ./install.sh
 
